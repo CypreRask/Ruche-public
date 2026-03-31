@@ -3,12 +3,11 @@
   import Sidebar from '$lib/components/Sidebar.svelte';
   import Header from '$lib/components/Header.svelte';
   import MobileNav from '$lib/components/MobileNav.svelte';
-  import { onMount } from 'svelte';
 
   let { children } = $props();
   let loaded = $state(false);
 
-  onMount(() => {
+  $effect(() => {
     // Initialiser le theme depuis localStorage ou preferer le dark
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {

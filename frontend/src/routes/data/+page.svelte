@@ -1,8 +1,9 @@
 <script>
-    import { onMount, tick } from 'svelte';
+    import { tick } from 'svelte';
     import { hiveData } from '$lib/stores/hive.svelte.js';
     import { BarChart3, TrendingUp, Calendar, Activity, Download, Trash2 } from 'lucide-svelte';
     import Chart from 'chart.js/auto';
+    import { BACKEND_URL } from '$lib/config.js';
 
     let canvas = $state(null);
     let chart = $state(null);
@@ -17,14 +18,14 @@
         last24h: 0
     });
 
-    onMount(async () => {
-        await loadData();
+    $effect(() => {
+        void loadData();
     });
 
     async function loadData() {
         isLoading = true;
         try {
-            const res = await fetch('http://localhost:2000/api/history');
+            const res = await fetch(`${BACKEND_URL}/api/history`);
             const data = await res.json();
             
             historyData = data;

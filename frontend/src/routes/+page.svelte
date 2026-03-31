@@ -1,12 +1,11 @@
 <script>
-    import { onMount } from 'svelte';
     import { hiveData, initWebSocket, getConnectionLabel, getConnectionColor } from '$lib/stores/hive.svelte.js';
     import MetricCard from '$lib/components/MetricCard.svelte';
     import VideoFeed from '$lib/components/VideoFeed.svelte';
     import { Thermometer, Droplets, Scale, Sun, Activity } from 'lucide-svelte';
     import { formatSensorValue } from '$lib/utils/formatters.js';
 
-    onMount(() => {
+    $effect(() => {
         initWebSocket();
     });
 

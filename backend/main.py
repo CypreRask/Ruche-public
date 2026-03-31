@@ -16,13 +16,17 @@ import csv
 import json
 import os
 from datetime import datetime
+from pathlib import Path
 from typing import List, Optional
 
 import paho.mqtt.client as mqtt
 import uvicorn
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
+
+from review_store import ReviewStore
 
 # ============================================================================
 # CONFIGURATION
@@ -70,6 +74,52 @@ class SensorState(BaseModel):
     luminosity: float = 0.0
     bee_count: int = 0
     hornet_count: int = 0
+
+
+class ReviewImportRequest(BaseModel):
+    session_path: str = Field(..., description="Dossier session pipeline ou chemin vers review.csv")
+
+
+class ReviewEventIn(BaseModel):
+    id: Optional[str] = None
+    session_name: str = "live"
+    source_name: str = ""
+    source_path: str = ""
+    source_type: str = "stream"
+    frame_index: int = 0
+    timestamp_sec: float = 0.0
+    frame_path: str = ""
+    crop_path: str = ""
+    annotated_path: str = ""
+    label_path: str = ""
+    pred_label: str = ""
+    pred_confidence: float = 0.0
+    qwen_label: str = ""
+    qwen_confidence: float = 0.0
+    qwen_reason: str = ""
+    qwen_agrees: str = ""
+    pipeline_review_status: str = ""
+    bbox_xyxy: list[float] = Field(default_factory=list)
+    bbox_xywhn: list[float] = Field(default_factory=list)
+    priority: Optional[float] = None
+    metadata: dict = Field(default_factory=dict)
+
+
+class ReviewBatchRequest(BaseModel):
+    events: list[ReviewEventIn]
+
+
+class ReviewDecisionRequest(BaseModel):
+    outcome: str = Field(..., description="accept_yolo, accept_qwen, relabel, false_positive, uncertain, bbox_fixed, skip")
+    final_label: str = ""
+    final_bbox_xywhn: list[float] = Field(default_factory=list)
+    notes: str = ""
+    error_tag: str = ""
+    reviewer: str = "mathis"
+
+
+class ReviewExportRequest(BaseModel):
+    output_dir: str = Field(..., description="Dossier de sortie du dataset YOLO exporte")
 
 
 # ============================================================================
@@ -267,6 +317,7 @@ app.add_middleware(
 state = SystemState()
 logger = CSVLogger()
 manager = ConnectionManager()
+review_store = ReviewStore()
 main_loop: Optional[asyncio.AbstractEventLoop] = None
 
 # MQTT Client
@@ -356,6 +407,17 @@ mqtt_client.ws_set_options(path="/ws")
 mqtt_client.tls_set()  # TLS requis pour port 443
 
 
+async def broadcast_review_summary() -> None:
+    """Diffuse un resume review vers le frontend si des clients WS sont connectes."""
+    if not manager.active_connections:
+        return
+
+    await manager.broadcast(json.dumps({
+        "type": "review_update",
+        "data": review_store.summary()
+    }))
+
+
 # ============================================================================
 # API ENDPOINTS
 # ============================================================================
@@ -425,6 +487,106 @@ async def get_history() -> List[dict]:
     return logger.get_history()
 
 
+@app.get("/api/review/sessions")
+async def list_review_sessions() -> list[dict]:
+    """Liste les sessions pipeline detectees sur disque."""
+    return review_store.list_pipeline_sessions()
+
+
+@app.post("/api/review/import-session")
+async def import_review_session(payload: ReviewImportRequest) -> dict:
+    """Importe une session generee par la pipeline annotate_and_verify."""
+    try:
+        result = review_store.import_pipeline_session(payload.session_path)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    await broadcast_review_summary()
+    return {"status": "ok", **result}
+
+
+@app.get("/api/review/summary")
+async def get_review_summary() -> dict:
+    """Retourne un resume global de la queue de review."""
+    return review_store.summary()
+
+
+@app.get("/api/review/events")
+async def list_review_events(
+    status: str = Query("pending"),
+    limit: int = Query(24, ge=1, le=200),
+    session_name: str = Query("", description="Filtrer sur une session importee"),
+) -> list[dict]:
+    """Retourne la queue d'evenements a revoir."""
+    return review_store.list_events(
+        status=status,
+        limit=limit,
+        session_name=session_name or None,
+    )
+
+
+@app.get("/api/review/events/{event_id}")
+async def get_review_event(event_id: str) -> dict:
+    """Recupere un evenement review detaille."""
+    event = review_store.get_event(event_id)
+    if event is None:
+        raise HTTPException(status_code=404, detail=f"Event introuvable: {event_id}")
+    return event
+
+
+@app.post("/api/review/events")
+async def create_review_events(payload: ReviewBatchRequest) -> dict:
+    """Ajoute des evenements de review depuis un pipeline live ou batch."""
+    serialized = [event.model_dump() if hasattr(event, "model_dump") else event.dict() for event in payload.events]
+    result = review_store.create_events(serialized)
+    await broadcast_review_summary()
+    return {"status": "ok", **result}
+
+
+@app.get("/api/review/events/{event_id}/asset/{kind}")
+async def get_review_asset(event_id: str, kind: str) -> FileResponse:
+    """Sert une image locale liee a un event: crop, frame ou annotated."""
+    try:
+        path = review_store.resolve_asset(event_id, kind)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    return FileResponse(path)
+
+
+@app.post("/api/review/events/{event_id}/decision")
+async def decide_review_event(event_id: str, payload: ReviewDecisionRequest) -> dict:
+    """Enregistre la decision humaine sur un event."""
+    try:
+        event = review_store.review_event(
+            event_id=event_id,
+            outcome=payload.outcome,
+            final_label=payload.final_label,
+            final_bbox_xywhn=payload.final_bbox_xywhn or None,
+            notes=payload.notes,
+            error_tag=payload.error_tag,
+            reviewer=payload.reviewer,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    await broadcast_review_summary()
+    return {"status": "ok", "event": event}
+
+
+@app.post("/api/review/export")
+async def export_review_dataset(payload: ReviewExportRequest) -> dict:
+    """Exporte les events revus en mini dataset YOLO local."""
+    result = review_store.export_yolo_dataset(Path(payload.output_dir))
+    return {"status": "ok", **result}
+
+
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket) -> None:
     """
@@ -439,6 +601,10 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
     await websocket.send_text(json.dumps({
         "type": "init",
         "data": state.to_dict()
+    }))
+    await websocket.send_text(json.dumps({
+        "type": "review_update",
+        "data": review_store.summary()
     }))
     
     try:
