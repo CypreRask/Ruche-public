@@ -18,7 +18,7 @@ from ruche_detector import RucheDetector
 BACKEND_URL = "http://localhost:2000/api/detections"
 # Utilisation du modèle .pt (PyTorch) pour une détection stable sur PC
 MODEL_PATH = "runs/detect/bee_yolo11n_robotflow/weights/best.pt"
-VIDEO_DIR = r"D:\SmartHive-main\videostest"
+VIDEO_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "videostest")
 
 app = FastAPI(title="Ruche Video Server")
 

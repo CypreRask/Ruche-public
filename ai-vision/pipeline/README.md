@@ -16,17 +16,17 @@ Ce dossier ajoute un pipeline court pour preparer une relecture dataset a partir
 
 ## Prerequis
 
-- Activer le `venv` du projet ou utiliser `D:\SmartHive-main\venv\Scripts\python.exe`
+- Activer le `venv` du projet ou utiliser `C:\Projets\Ruche\SmartHive\venv\Scripts\python.exe`
 - Avoir `ollama serve` lance si tu veux la verification LLM
 
 ## Commande type
 
 ```powershell
-& "D:\SmartHive-main\venv\Scripts\python.exe" `
-  "D:\SmartHive-main\smarthive-portfolio\ai-vision\pipeline\annotate_and_verify.py" `
-  --source "D:\SmartHive-main\videostest\Pourquoi les frelons attaquent les abeilles .mp4" `
-  --output "D:\SmartHive-main\smarthive-portfolio\ai-vision\runs\review_pipeline\demo" `
-  --model "D:\SmartHive-main\smarthive-portfolio\ai-vision\models\best.pt" `
+& "C:\Projets\Ruche\SmartHive\venv\Scripts\python.exe" `
+  "C:\Projets\Ruche\SmartHive\smarthive-portfolio\ai-vision\pipeline\annotate_and_verify.py" `
+  --source "C:\Projets\Ruche\SmartHive\videostest\Pourquoi les frelons attaquent les abeilles .mp4" `
+  --output "C:\Projets\Ruche\SmartHive\smarthive-portfolio\ai-vision\runs\review_pipeline\demo" `
+  --model "C:\Projets\Ruche\SmartHive\smarthive-portfolio\ai-vision\models\best.pt" `
   --frame-step 20 `
   --review-threshold 0.55 `
   --priority-classes frelon `

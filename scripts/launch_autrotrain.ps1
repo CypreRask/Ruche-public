@@ -72,7 +72,7 @@ $pythonExe = Resolve-Python
 $backendDir = Join-Path $repoRoot 'backend'
 $frontendDir = Join-Path $repoRoot 'frontend'
 $visionDir = Join-Path $repoRoot 'ai-vision'
-$defaultVideoDir = 'D:\SmartHive-main\videostest'
+$defaultVideoDir = Join-Path (Split-Path -Parent $repoRoot) 'videostest'
 
 $started = @()
 

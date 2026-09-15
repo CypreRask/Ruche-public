@@ -19,7 +19,7 @@
     import ReviewFrameStage from '$lib/components/review/ReviewFrameStage.svelte';
 
     const errorPresets = ['reflection', 'night_noise', 'wood_texture', 'shadow', 'occlusion', 'tiny_object', 'bad_bbox'];
-    const defaultExportDir = 'D:\\SmartHive-main\\smarthive-portfolio\\review_exports\\dataset_latest';
+    const defaultExportDir = 'C:\\Projets\\Ruche\\SmartHive\\smarthive-portfolio\\review_exports\\dataset_latest';
 
     let sessions = $state([]);
     let summary = $state({ queue_size: 0, reviewed: 0, auto_accepted: 0, total: 0, outcomes: {}, top_error_tags: [] });
