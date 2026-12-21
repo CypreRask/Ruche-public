@@ -27,4 +27,5 @@ NCNN est le plus rapide des quatre formats. L'objectif de 5 images par seconde n
 
 - Le comptage se fait image par image, sans suivi : un même insecte est recompté à chaque image. Les nombres affichés sont ceux de l'image en cours.
 - Sur un gros plan de l'entrée d'une ruche, vidéo absente du jeu d'entraînement, plusieurs abeilles ont été classées frelons. Une alerte demande donc une vérification à l'image.
+- Sur la vidéo de Savoie du README, filmée au téléphone dans l'herbe, le modèle prend des épis pour des abeilles et manque une bonne partie des vraies. Il faudrait le réentraîner avec des images de l'emplacement prévu.
 - Une caméra en continu consomme trop pour une petite batterie. Une piste est de ne la réveiller qu'au son d'un frelon.

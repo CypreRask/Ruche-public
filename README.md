@@ -7,11 +7,11 @@ Prototype construit au FabLab Valrose (Université Côte d'Azur). L'électroniqu
 <table>
   <tr>
     <td width="42%"><img src="docs/images/prototype.jpg" alt="La ruche bleue sur son support de pesée, avec le boîtier électronique ouvert devant"></td>
-    <td width="58%"><img src="docs/images/detection.webp" alt="Animation : le modèle encadre des abeilles sur un rayon de cire"></td>
+    <td width="58%"><img src="docs/images/ruche.webp" alt="Animation : des abeilles entrent et sortent d'une ruche orange, au soleil"></td>
   </tr>
   <tr>
     <td>Le prototype et son boîtier d'acquisition</td>
-    <td>Le modèle du dépôt sur une vidéo de Thomas Bresson (CC BY 4.0)</td>
+    <td>L'entrée d'une ruche en Savoie, en mai 2026</td>
   </tr>
 </table>
 
@@ -46,11 +46,15 @@ Le brochage, le format de la trame, l'étalonnage de la balance et les limites d
 
 Le modèle est un YOLO11n entraîné sur [Bee-Hornet-Detect](https://universe.roboflow.com/imgprocess-n3bpn/bee-hornet-detect), puis converti en NCNN pour tourner sur Raspberry Pi 4.
 
+<img src="docs/images/detection.webp" width="640" alt="Animation : le modèle encadre des abeilles sur un rayon de cire">
+
+Le modèle du dépôt sur une vidéo de Thomas Bresson (CC BY 4.0).
+
 | | Frelon | Abeille | Ensemble |
 |---|---|---|---|
 | Précision moyenne (mAP@0.5) | 0,994 | 0,771 | 0,883 |
 
-Sur le Raspberry Pi, il traite 3,1 images par seconde en 416 px et 4,2 en 256 px. Les scores viennent du jeu de validation. Sur des images très différentes, par exemple un gros plan de l'entrée, il lui arrive de prendre une abeille pour un frelon. Le détail est dans [docs/VISION.md](docs/VISION.md).
+Sur le Raspberry Pi, il traite 3,1 images par seconde en 416 px et 4,2 en 256 px. Les scores viennent du jeu de validation. Sur des images très différentes, par exemple un gros plan de l'entrée, il lui arrive de prendre une abeille pour un frelon, ou un épi d'herbe pour une abeille. Le détail est dans [docs/VISION.md](docs/VISION.md).
 
 ## Le tableau de bord
 
