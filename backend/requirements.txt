@@ -1,5 +1,3 @@
-fastapi
-uvicorn
-websockets
-python-multipart
-paho-mqtt
+fastapi>=0.115
+uvicorn[standard]>=0.30
+paho-mqtt>=2.1,<3
