@@ -7,11 +7,11 @@ Prototype construit au FabLab Valrose (Université Côte d'Azur). L'électroniqu
 <table>
   <tr>
     <td width="42%"><img src="docs/images/prototype.jpg" alt="La ruche bleue sur son support de pesée, avec le boîtier électronique ouvert devant"></td>
-    <td width="58%"><img src="docs/images/ruche.webp" alt="Animation : des abeilles entrent et sortent d'une ruche orange, au soleil"></td>
+    <td width="58%"><img src="docs/images/ruche-detection.webp" alt="Animation : à l'entrée d'une ruche orange, le modèle encadre les abeilles"></td>
   </tr>
   <tr>
     <td>Le prototype et son boîtier d'acquisition</td>
-    <td>L'entrée d'une ruche en Savoie, en mai 2026</td>
+    <td>Les abeilles repérées à l'entrée d'une ruche, en Savoie</td>
   </tr>
 </table>
 
@@ -46,9 +46,7 @@ Le brochage, le format de la trame, l'étalonnage de la balance et les limites d
 
 Le modèle est un YOLO11n entraîné sur [Bee-Hornet-Detect](https://universe.roboflow.com/imgprocess-n3bpn/bee-hornet-detect), puis converti en NCNN pour tourner sur Raspberry Pi 4.
 
-<img src="docs/images/detection.webp" width="640" alt="Animation : le modèle encadre des abeilles sur un rayon de cire">
-
-Le modèle du dépôt sur une vidéo de Thomas Bresson (CC BY 4.0).
+Pour une vidéo filmée de loin ou à la main, comme celle du haut de la page, [`vision/annotate.py`](vision/annotate.py) agrandit l'image par zones et écarte ce qui fait partie du décor.
 
 | | Frelon | Abeille | Ensemble |
 |---|---|---|---|

@@ -3,7 +3,7 @@
 | Élément | Auteur | Licence |
 |---|---|---|
 | [Bee-Hornet-Detect](https://universe.roboflow.com/imgprocess-n3bpn/bee-hornet-detect) | imgprocess, Roboflow Universe | CC BY 4.0 |
-| [Vidéo « 2022-08-16 abeilles »](https://commons.wikimedia.org/wiki/File:2022-08-16_abeilles.webm), extrait réduit et annoté | Thomas Bresson | CC BY 4.0 |
+| [Vidéo « 2022-08-16 abeilles »](https://commons.wikimedia.org/wiki/File:2022-08-16_abeilles.webm), extrait annoté, visible dans la capture du tableau de bord | Thomas Bresson | CC BY 4.0 |
 | [Ultralytics YOLO](https://docs.ultralytics.com/) | Ultralytics | AGPL-3.0 |
 | [OpenCV](https://opencv.org/) | OpenCV | Apache-2.0 |
 | [FastAPI](https://fastapi.tiangolo.com/), [SvelteKit](https://svelte.dev/), [Tailwind CSS](https://tailwindcss.com/), [Chart.js](https://www.chartjs.org/) | leurs contributeurs | MIT |

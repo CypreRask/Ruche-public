@@ -27,5 +27,5 @@ NCNN est le plus rapide des quatre formats. L'objectif de 5 images par seconde n
 
 - Le comptage se fait image par image, sans suivi : un même insecte est recompté à chaque image. Les nombres affichés sont ceux de l'image en cours.
 - Sur un gros plan de l'entrée d'une ruche, vidéo absente du jeu d'entraînement, plusieurs abeilles ont été classées frelons. Une alerte demande donc une vérification à l'image.
-- Sur la vidéo de Savoie du README, filmée au téléphone dans l'herbe, le modèle prend des épis pour des abeilles et manque une bonne partie des vraies. Il faudrait le réentraîner avec des images de l'emplacement prévu.
+- Sur la vidéo de Savoie du README, filmée au téléphone dans l'herbe, le modèle seul prend des épis pour des abeilles. `annotate.py` écarte presque toutes ces erreurs grâce au mouvement et au décor, mais des abeilles en vol dans l'herbe restent manquées. Le calcul se fait après coup, sur un ordinateur : il est trop lourd pour le direct sur Raspberry Pi. Il faudrait réentraîner le modèle avec des images de l'emplacement prévu.
 - Une caméra en continu consomme trop pour une petite batterie. Une piste est de ne la réveiller qu'au son d'un frelon.
