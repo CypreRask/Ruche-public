@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Câblage du nœud capteurs">
+<rect width="960" height="500" rx="14" fill="#14161c"/>
+<g fill="none" stroke-width="3">
+<path d="M270 95H400" stroke="#f59e0b"/><path d="M270 205H400" stroke="#fb7185"/><path d="M270 315H330V300H400" stroke="#38bdf8"/><path d="M270 425H330V330H400" stroke="#38bdf8"/><path d="M600 225H700" stroke="#a3e635"/><path d="M810 140V95" stroke="#a3e635"/>
+</g>
+<g fill="#20242e" stroke="#3b4252">
+<rect x="40" y="55" width="230" height="80" rx="10"/><rect x="40" y="165" width="230" height="80" rx="10"/><rect x="40" y="275" width="230" height="80" rx="10"/><rect x="40" y="385" width="230" height="80" rx="10"/>
+<rect x="400" y="60" width="200" height="380" rx="12" fill="#0f4c5c" stroke="#2a7d92"/><rect x="700" y="140" width="220" height="170" rx="12" fill="#6b2314" stroke="#b4472e"/><rect x="730" y="45" width="160" height="50" rx="10"/>
+</g>
+<g fill="#f8fafc" font-size="17" font-weight="600">
+<text x="58" y="88">HX711 + jauge de force</text><text x="58" y="198">DS18B20</text><text x="58" y="308">Si7021</text><text x="58" y="418">TSL2591</text><text x="500" y="410" text-anchor="middle">Arduino</text><text x="810" y="172" text-anchor="middle">Shield LoRa 868 MHz</text><text x="810" y="76" text-anchor="middle">Antenne</text>
+</g>
+<g fill="#aab4c5" font-size="14">
+<text x="58" y="113">masse de la ruche</text><text x="58" y="223">température intérieure</text><text x="58" y="333">température et humidité ext.</text><text x="58" y="443">luminosité</text>
+</g>
+<g fill="#e2e8f0" font-size="14" font-family="Consolas, Menlo, monospace">
+<text x="412" y="90">D3  DOUT</text><text x="412" y="112">D4  CLK</text><text x="412" y="210">D12 OneWire</text><text x="412" y="305">SDA</text><text x="412" y="335">SCL</text>
+<text x="588" y="170" text-anchor="end">SPI</text><text x="588" y="195" text-anchor="end">D10</text><text x="588" y="220" text-anchor="end">D9</text><text x="588" y="245" text-anchor="end">D2 D6 D7</text>
+<text x="715" y="205">SCK MOSI MISO</text><text x="715" y="230">NSS</text><text x="715" y="255">RST</text><text x="715" y="280">DIO0 DIO1 DIO2</text>
+</g>
+</svg>

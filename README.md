@@ -1,81 +1,100 @@
-# SmartHive — Ruche connectée IoT & Vision par ordinateur
+# SmartHive, une ruche connectée
 
-[![Python](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
-[![SvelteKit](https://img.shields.io/badge/SvelteKit-5-orange.svg)](https://kit.svelte.dev/)
-[![YOLOv11](https://img.shields.io/badge/YOLO-v11n-green.svg)](https://github.com/ultralytics/ultralytics)
+Une ruche qui mesure sa masse, sa température, son humidité et la lumière, et une caméra qui compte les abeilles et repère les frelons. Le tout s'affiche en direct dans un tableau de bord.
 
-Prototype pédagogique de surveillance de ruche développé au FabLab Valrose (Université Côte d'Azur) : télémétrie environnementale LoRaWAN et détection vidéo d'abeilles et de frelons asiatiques en temps réel.
-
-## Galerie
+Prototype construit au FabLab Valrose (Université Côte d'Azur). L'électronique a été testée en intérieur ; elle n'a pas encore passé de saison dehors.
 
 <table>
   <tr>
-    <th>Prototype matériel</th>
-    <th>Interface temps réel</th>
+    <td width="42%"><img src="docs/images/prototype.jpg" alt="La ruche bleue sur son support de pesée, avec le boîtier électronique ouvert devant"></td>
+    <td width="58%"><img src="docs/images/detection.webp" alt="Animation : le modèle encadre des abeilles sur un rayon de cire"></td>
   </tr>
   <tr>
-    <td>
-      <img src="assets/screenshots/ruche%20.jpeg" alt="Prototype de ruche connectée SmartHive" width="480" />
-    </td>
-    <td>
-      <img src="assets/screenshots/dashboard.png" alt="Dashboard SmartHive" width="480" />
-    </td>
-  </tr>
-  <tr>
-    <td align="center">Ruche instrumentée et boîtier de capteurs</td>
-    <td align="center">Détection vidéo et remontée capteurs</td>
+    <td>Le prototype et son boîtier d'acquisition</td>
+    <td>Le modèle du dépôt sur une vidéo de Thomas Bresson (CC BY 4.0)</td>
   </tr>
 </table>
 
-## Fonctionnalités
+## Comment ça marche
 
-- **Détection abeilles / frelons** : modèle YOLOv11n entraîné sur le jeu public [Bee-Hornet-Detect](https://universe.roboflow.com/imgprocess-n3bpn/bee-hornet-detect) et exporté en **NCNN** / **TFLite INT8** (~5 FPS sur Raspberry Pi 4 en 320 px).
-- **Télémétrie LoRaWAN** : capteurs embarqués (température, humidité, luminosité, masse), envoi via The Things Network et collecte MQTT.
-- **Dashboard temps réel** : flux vidéo MJPEG annoté, comptage des détections, alertes et suivi des capteurs.
+```mermaid
+flowchart LR
+  C[Capteurs] --> A[Arduino + LoRa]
+  A -- LoRaWAN 868 MHz --> T[The Things Network]
+  T -- MQTT --> B[Backend FastAPI]
+  V[Caméra + YOLO11n] -- comptages --> B
+  B -- WebSocket --> D[Tableau de bord SvelteKit]
+  V -- vidéo annotée --> D
+```
 
-## Architecture
+| Dossier | Contenu |
+|---|---|
+| [`firmware/`](firmware) | code Arduino du nœud capteurs et décodeur The Things Network |
+| [`backend/`](backend) | API, réception MQTT, historique CSV, simulateur de mesures |
+| [`vision/`](vision) | modèle entraîné, serveur vidéo, export et mesures de vitesse |
+| [`dashboard/`](dashboard) | interface web |
 
-1. **Capteurs (Ruche)** : acquisition et envoi des mesures via LoRaWAN.
-2. **Backend (`backend/`)** : API FastAPI, réception MQTT, stockage et diffusion WebSocket.
-3. **Serveur Vision (`ai-vision/`)** : inférence YOLO/NCNN locale et envoi des comptages au backend.
-4. **Frontend (`frontend/`)** : interface SvelteKit + TailwindCSS + Chart.js.
+## L'électronique
 
-## Démarrage local
+<img src="docs/images/cablage.svg" alt="Schéma de câblage : HX711, DS18B20, Si7021 et TSL2591 reliés à l'Arduino, qui pilote un shield LoRa">
 
-### Pré-requis
-- Python 3.9+
-- Node.js 18+
+Une jauge de force pèse la ruche. Une sonde DS18B20 prend la température à l'intérieur, un Si7021 celle de l'air extérieur et son humidité, un TSL2591 la lumière. L'Arduino regroupe ces cinq valeurs dans une trame de 20 octets et l'envoie en LoRaWAN.
 
-### 1. Backend (API)
+Le brochage, le format de la trame, l'étalonnage de la balance et les limites de temps d'émission sont dans [docs/ELECTRONIQUE.md](docs/ELECTRONIQUE.md).
+
+## La détection
+
+Le modèle est un YOLO11n entraîné sur [Bee-Hornet-Detect](https://universe.roboflow.com/imgprocess-n3bpn/bee-hornet-detect), puis converti en NCNN pour tourner sur Raspberry Pi 4.
+
+| | Frelon | Abeille | Ensemble |
+|---|---|---|---|
+| Précision moyenne (mAP@0.5) | 0,994 | 0,771 | 0,883 |
+
+Sur le Raspberry Pi, il traite 3,1 images par seconde en 416 px et 4,2 en 256 px. Les scores viennent du jeu de validation. Sur des images très différentes, par exemple un gros plan de l'entrée, il lui arrive de prendre une abeille pour un frelon. Le détail est dans [docs/VISION.md](docs/VISION.md).
+
+## Le tableau de bord
+
+<img src="docs/images/tableau-de-bord.png" alt="Tableau de bord : quatre mesures, la vidéo annotée et le nombre d'insectes">
+<img src="docs/images/historique.png" alt="Page Historique : courbes de température et de poids">
+
+Les mesures de ces captures sont simulées.
+
+## Essayer sans ruche
+
+Il faut Python 3.10 ou plus et Node.js 20.19 ou plus. Chaque bloc se lance dans son propre terminal.
+
 ```bash
 cd backend
 pip install -r requirements.txt
-python main.py
-# API sur http://localhost:2000
+python main.py                      # http://localhost:2000/docs
 ```
 
-### 2. Frontend (Dashboard)
 ```bash
-cd frontend
-npm install
-npm run dev -- --port 2001
-# Interface sur http://localhost:2001
+cd backend
+python simulate.py --fill 48        # 48 h d'historique simulé, puis une mesure toutes les 2 s
 ```
 
-### 3. Serveur Vision
 ```bash
-cd ai-vision
+cd dashboard
+npm ci
+npm run dev -- --port 2001          # http://localhost:2001
+```
+
+Pour la vidéo, avec une webcam ou un fichier :
+
+```bash
+cd vision
 pip install -r requirements.txt
-python video_server.py
-# Flux vidéo sur http://localhost:2002/video_feed
+VIDEO_SOURCE=0 python server.py
 ```
 
-## Pistes d'évolution
+Pour recevoir une vraie ruche, renseigner les variables `MQTT_*` décrites dans [.env.example](.env.example).
 
-- **Déclenchement acoustique** : utiliser l'analyse fréquentielle pour réveiller la caméra uniquement lors d'activité ou de signature frelon, afin d'économiser la batterie.
-- **Migration matérielle** : passage progressif vers une architecture basse consommation pour gagner en autonomie sur le terrain.
+`--fill` remplace le fichier `history.csv` existant. Les tests du backend se lancent avec `pip install -r requirements-dev.txt` puis `pytest`.
 
 ## Crédits
 
-- **Mathis Steinmann** : développement fullstack, intégration IoT, entraînement et export des modèles de vision.
-- **Didier Orlandi** : enseignant FabLab & initiateur du projet, supervision technique Hardware / IoT.
+Mathis Steinmann : backend, tableau de bord, entraînement et export du modèle, intégration.
+Didier Orlandi, enseignant au FabLab : initiateur du projet, électronique et base du firmware.
+
+Les bibliothèques, le jeu de données et la vidéo utilisés sont listés dans [CREDITS.md](CREDITS.md).
